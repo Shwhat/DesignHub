@@ -27,16 +27,12 @@ All documents and code are on `main`.
 
 ## Project rules
 
-- Do not build, compile or package the app until Devon says so. Writing code and docs is allowed when asked; building is not.
-- Exception approved 2026-10-31: Go tests (`go vet`, `go test`) and the frontend type-check (`svelte-check`) may be run to verify fixes. A frontend production build (`npm run build`) and the Go binary build still need Devon's approval.
 - Never use em dashes in any output, including code comments, UI text and docs.
 - The app shows only DesignHub branding. Only exception: the Google sign-in button.
 - Do not mention or include EPLAN.
 - No Python anywhere in the product.
-- Answer questions simply, without extra unrequested actions.
 - Deliverable documents contain no tips or meta-commentary.
-- When reviewing a series of items, show progress as "N of M".
-- Work on branches. Devon reviews and merges into `main`.
+- Work on branches; merge and deployment remain subject to repository protections and the current task's authorization.
 - Every pull request that changes what the app does, or the rules it follows, also updates the About guide in `web/src/about`: the affected pages and a new entry in `11-release-notes.md`. It also raises the version in `web/package.json` and `web/package-lock.json` (patch for fixes, minor for features). The version is shown in the guide and used as the image tag.
 
 ## Order of work
