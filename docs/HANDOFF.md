@@ -20,7 +20,7 @@ Paste this into the new chat:
 | `docs/TEST-PLAN-V2.md` | v2 test plan: checklist, regression, phone and tablet checks, scenarios SCN-10 to SCN-14, seed additions | v0.1, in review (PR #9) |
 | `docs/FRONTEND.md` | Frontend framework and editor selection | v0.1, complete |
 | `docs/GOOGLE-SIGNIN-SETUP.md` | Operator guide: Google Cloud OAuth client and DesignHub Google sign-in settings | v0.1, complete |
-| `web/src/about/*.md` | In-app About guide: capabilities, rules, record fields, technical, release notes | Maintained with every pull request |
+| `web/src/about/*.md` | In-app About guide: capabilities, rules, record fields, technical, release notes | Maintained at integration |
 | `docs/HANDOFF.md` | This document: rules, state, bug list, next steps, technical notes | Current |
 
 All documents and code are on `main`.
@@ -33,7 +33,7 @@ All documents and code are on `main`.
 - No Python anywhere in the product.
 - Deliverable documents contain no tips or meta-commentary.
 - Work on branches; merge and deployment remain subject to repository protections and the current task's authorization.
-- Every pull request that changes what the app does, or the rules it follows, also updates the About guide in `web/src/about`: the affected pages and a new entry in `11-release-notes.md`. It also raises the version in `web/package.json` and `web/package-lock.json` (patch for fixes, minor for features). The version is shown in the guide and used as the image tag.
+- At integration, changes to what the app does, or the rules it follows, update the About guide in `web/src/about`: the affected pages and a new entry in `11-release-notes.md`. For an authorized release, align the version in `web/package.json` and `web/package-lock.json` (patch for fixes, minor for features). The version is shown in the guide and used as the image tag.
 
 ## Order of work
 
