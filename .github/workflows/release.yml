@@ -1,0 +1,178 @@
+name: Explicit DesignHub release
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [preview, stable]
+        default: preview
+        required: true
+      source_sha:
+        type: string
+        description: Exact current main commit SHA
+        required: true
+      version:
+        type: string
+        description: Exact committed web package version
+        required: true
+      dry_run:
+        type: boolean
+        default: true
+        required: true
+      confirmation:
+        type: string
+        description: 'Publication only: publish CHANNEL VERSION SHA'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: designhub-explicit-release
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate exact source, version and request
+        id: plan
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_VERSION: ${{ inputs.version }}
+          ENABLED: ${{ vars.RELEASE_PUBLICATION_ENABLED }}
+          CONFIRM: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$SOURCE_SHA"
+          export CURRENT_SHA=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          node scripts/release-plan.mjs gate
+          if [ "$CHANNEL" = stable ]; then tag="$EXPECTED_VERSION"; else tag="preview-$SOURCE_SHA"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          node scripts/release-plan.mjs notes > release-notes.txt
+          printf '\nSource: %s\nChannel: %s\n' "$SOURCE_SHA" "$CHANNEL" >> release-notes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-plan
+          path: release-notes.txt
+  verify:
+    needs: prepare
+    uses: ./.github/workflows/docker.yml
+    permissions:
+      contents: read
+  package:
+    needs: [prepare, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: false
+          outputs: type=oci,dest=${{ runner.temp }}/designhub.oci.tar
+          build-args: VERSION=${{ inputs.version }}
+          provenance: false
+          sbom: false
+          labels: |
+            org.opencontainers.image.source=https://github.com/Shwhat/DesignHub
+            org.opencontainers.image.version=${{ inputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Verify archive metadata and checksum
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          node scripts/verify-release-oci.mjs "$RUNNER_TEMP/designhub.oci.tar" "$GITHUB_SHA" "$VERSION"
+          cd "$RUNNER_TEMP"
+          sha256sum designhub.oci.tar > designhub.oci.tar.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: container-oci
+          path: |
+            ${{ runner.temp }}/designhub.oci.tar
+            ${{ runner.temp }}/designhub.oci.tar.sha256
+          compression-level: 0
+          retention-days: 7
+  publish:
+    if: inputs.dry_run == false
+    needs: [prepare, verify, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.channel == 'stable' && 'stable-release' || 'preview-release' }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: container-oci
+          path: container
+      - name: Recheck request and artifacts
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_VERSION: ${{ inputs.version }}
+          ENABLED: ${{ vars.RELEASE_PUBLICATION_ENABLED }}
+          CONFIRM: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$SOURCE_SHA"
+          export CURRENT_SHA=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          node scripts/release-plan.mjs gate
+          (cd container && sha256sum -c designhub.oci.tar.sha256)
+          node scripts/verify-release-oci.mjs container/designhub.oci.tar "$SOURCE_SHA" "$EXPECTED_VERSION"
+      - name: Install OCI transport
+        run: sudo apt-get update && sudo apt-get install -y skopeo
+      - name: Publish immutable image and advance alias
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          image=ghcr.io/shwhat/designhub
+          printf '%s' "$GH_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          if skopeo inspect "docker://$image:$TAG" > /dev/null 2> "$RUNNER_TEMP/inspect-error"; then
+            echo "Immutable tag already exists; no overwrite"; exit 1
+          fi
+          grep -Eiq 'manifest unknown|name unknown' "$RUNNER_TEMP/inspect-error" || { echo "Cannot establish tag absence"; exit 1; }
+          alias=preview
+          if [ "$CHANNEL" = stable ]; then
+            alias=latest
+            if previous=$(skopeo inspect --override-arch amd64 --format '{{index .Labels "org.opencontainers.image.version"}}' "docker://$image:latest" 2> "$RUNNER_TEMP/inspect-error"); then
+              test "$(node scripts/release-plan.mjs compare "$VERSION" "$previous")" = 1 || { echo "Stable version must increase"; exit 1; }
+            else
+              grep -Eiq 'manifest unknown|name unknown' "$RUNNER_TEMP/inspect-error" || { echo "Cannot verify prior stable version"; exit 1; }
+            fi
+          fi
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          skopeo copy --all --preserve-digests "oci-archive:container/designhub.oci.tar" "docker://$image:$TAG"
+          digest=$(skopeo inspect --raw "docker://$image:$TAG" | sha256sum | cut -d' ' -f1)
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          skopeo copy --all --preserve-digests "docker://$image@sha256:$digest" "docker://$image:$alias"
+          test "$(skopeo inspect --raw "docker://$image:$alias" | sha256sum | cut -d' ' -f1)" = "$digest"
+          printf 'Published %s:%s and :%s at sha256:%s\n' "$image" "$TAG" "$alias" "$digest" >> "$GITHUB_STEP_SUMMARY"

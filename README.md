@@ -17,7 +17,9 @@ DesignHub runs entirely on the local network. Nothing is loaded from the interne
 | [docs/SCREENS.md](docs/SCREENS.md) | Version 1 screen layouts |
 | [docs/FRONTEND.md](docs/FRONTEND.md) | Frontend framework and editor selection |
 | [docs/TEST-PLAN.md](docs/TEST-PLAN.md) | Version 1 test plan and seed data |
-| [docs/HANDOFF.md](docs/HANDOFF.md) | Project rules, current state and build notes |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Current project constraints, code map and verification |
+| [docs/RELEASE.md](docs/RELEASE.md) | Explicit preview/stable publication and dry runs |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | Historical decisions and evidence, not current instructions |
 
 ## Server requirements
 
@@ -175,7 +177,7 @@ cd web && npm run check && cd ..
 DESIGNHUB_TEST_DATABASE_URL=postgres://user:password@localhost:5432/designhub_test?sslmode=disable go test -mod=vendor ./...
 ```
 
-GitHub Actions runs these tests on every push and pull request, and publishes the image to `ghcr.io/shwhat/designhub` on every push to `main`.
+GitHub Actions runs these tests on pushes to main and pull requests. Application images are published only through the explicitly authorized release workflow; see [release operations](docs/RELEASE.md).
 
 ## Source layout
 

@@ -1,0 +1,25 @@
+name: Instruction hygiene (advisory)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  changed-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Report changed instruction and documentation paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          const paths=execFileSync('git',['diff','--no-renames','--name-only','-z',process.env.BASE_SHA,'HEAD']).toString().split('\0').filter(Boolean);
+          const candidates=paths.filter(p=>!p.startsWith('vendor/')&&(/\.md$/i.test(p)||/(^|\/)(\.github|\.claude|\.cursor|\.codex|\.agents|\.vscode|\.roo|\.continue|\.gemini|skills|prompts)(\/|$)/i.test(p)||/\.(cursorrules|windsurfrules|clinerules)$/.test(p)));
+          console.log(JSON.stringify({advisory_review_paths:candidates},null,2));
+          JS

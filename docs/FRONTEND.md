@@ -218,7 +218,7 @@ Live updates from other users use Server-Sent Events from the Go server. This is
 1. Source lives in `web/` in the repository.
 2. Vite compiles the Svelte components and bundles all libraries, fonts and icons into static files.
 3. The Go build embeds those files into the `designhub` binary.
-4. GitHub Actions runs both builds and publishes the image to `ghcr.io/shwhat/designhub`.
+4. GitHub Actions runs both builds for validation. Only the explicit [release workflow](RELEASE.md) publishes the image to `ghcr.io/shwhat/designhub`.
 5. At runtime the browser loads everything from the DesignHub server only. Node.js and npm are used at build time only and are not in the image.
 
 ## 9. Risks
