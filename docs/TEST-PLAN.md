@@ -369,7 +369,7 @@ Seed user names (`editor1`, `appr2` and so on), records and expected values are 
 | SEC-04 | Browser developer tools, session cookie | Secure and HttpOnly set | Must |
 | SEC-05 | Response headers on any page | Content-Security-Policy present | Should |
 | SEC-06 | Open the URL of an item that does not exist | Not found page | Must |
-| SEC-07 | `docker compose exec designhub sh -c "command -v python3 python"` | Nothing found | Should |
+| SEC-07 | On a clean supported test host with Docker/Compose and a browser, but no manually installed application language runtimes or libraries, install the delivered Compose stack, initialize a disposable admin, sign in and exercise a representative workflow; update to an approved test candidate and verify data persists | Installation, normal operation and update succeed without manually installing Python, Node.js, Go, compilers, package managers or application libraries. Bundled runtimes are permitted. | Should |
 | SEC-08 | Look through every screen in this checklist | Only DesignHub branding shown | Should |
 
 ### 7.14 Backup and recovery (BAK)

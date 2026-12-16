@@ -7,7 +7,7 @@ DesignHub uses Go 1.24, vendored dependencies, PostgreSQL 17 in CI, Node 22 and 
 - Never use em dashes in any output, including code comments, UI text and docs.
 - The app shows only DesignHub branding. Only exception: the Google sign-in button.
 - Do not mention or include EPLAN.
-- No Python anywhere in the product.
+- Normal installation and operation must not require users to manually install Python or other programming runtimes or application libraries on their PC or Docker host. Python and other appropriate technologies are permitted in development, CI and application functionality when justified and packaged in the delivered image, managed service or installer. Follow the [central self-contained application policy](https://github.com/Shwhat/Agents/blob/main/docs/self-contained-application-policy.md); keep the existing Go/Svelte architecture unless an authorized change justifies a different approach. Preserve bundled assets, offline behavior, permissions and security isolation.
 - Deliverable documents contain no tips or meta-commentary.
 - Preserve engineering record numbering, revisions, change-order signatures and signed baselines, permissions, CSRF, access restrictions, audit history, backup/restore and user data. Application software release is distinct from releasing an engineering record inside DesignHub.
 - Update affected About pages and reviewed release notes when relevant to the assigned integration; only release preparation changes the version in web/package.json and web/package-lock.json. See [release operations](RELEASE.md).

@@ -31,7 +31,7 @@ DesignHub runs entirely on the local network. Nothing is loaded from the interne
 | Software | Linux with Docker Engine and the Docker Compose plugin | |
 | Network | Fixed IP address on the local network | |
 
-Images are published for amd64 and arm64.
+Images are published for amd64 and arm64. Normal installation uses the supplied containers; there is no need to install Python, Go, Node.js or individual application libraries on the host. Developer source builds have separate prerequisites.
 
 ## Install
 

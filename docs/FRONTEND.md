@@ -49,7 +49,7 @@ The frontend must meet these requirements from SPEC.md and SCREENS.md:
 | Responsive layouts for desktop, tablet and phone | SCREENS.md 1 |
 | Light and dark themes | SCREENS.md 1 |
 | Open source licenses compatible with company use | Project rule |
-| No Python in the product | Project rule |
+| No manual end-user installation of language runtimes or application libraries; bundle any required runtime | [Development reference](DEVELOPMENT.md) |
 
 ## 3. Framework options
 
@@ -219,7 +219,7 @@ Live updates from other users use Server-Sent Events from the Go server. This is
 2. Vite compiles the Svelte components and bundles all libraries, fonts and icons into static files.
 3. The Go build embeds those files into the `designhub` binary.
 4. GitHub Actions runs both builds for validation. Only the explicit [release workflow](RELEASE.md) publishes the image to `ghcr.io/shwhat/designhub`.
-5. At runtime the browser loads everything from the DesignHub server only. Node.js and npm are used at build time only and are not in the image.
+5. At runtime the browser loads everything from the DesignHub server only. In the current implementation, Node.js and npm are used at build time only and are not in the image. This describes the current stack, not a prohibition on packaging a justified runtime.
 
 ## 9. Risks
 
