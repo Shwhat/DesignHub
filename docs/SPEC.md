@@ -85,7 +85,7 @@ Setup creates, configures and connects the databases automatically. The whole sy
 
 ### 3.4 Installation
 
-- Images are published to the GitHub container registry (`ghcr.io/shwhat/designhub`) on every push to the main branch, for amd64 and arm64.
+- Images are published to the GitHub container registry (`ghcr.io/shwhat/designhub`) for amd64 and arm64 only through explicitly authorized release operations; see [RELEASE.md](RELEASE.md). Main merges validate without publication.
 - Installation: save the published `docker-compose.yml` on the host and run `docker compose up -d`.
 - The first start generates the database password and the self-signed certificate automatically.
 - The first Super Admin is created with a setup command run on the host, which asks for the password in the terminal. The password is never stored in a file or environment variable.

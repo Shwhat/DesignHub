@@ -1,13 +1,6 @@
-# DesignHub Handoff
+# DesignHub historical handoff
 
-Date: 2026-11-17 (page forms, version 2.1.0, in review)
-Purpose: everything needed to continue DesignHub in a new conversation. This document replaces all earlier handoff documents.
-
-## Start here
-
-Paste this into the new chat:
-
-> I'm continuing work on DesignHub. Read docs/HANDOFF.md in GitHub repo Shwhat/DesignHub, branch main, then docs/SPEC.md, docs/DATA-MODEL.md, docs/SCREENS.md, docs/FRONTEND.md, docs/TEST-PLAN.md and docs/TEST-PLAN-V2.md. Version 1 is installed on my VM and testing is in progress. Version 2 (2.0.0) is merged into main (PR #10) and is next to be installed and tested with TEST-PLAN-V2.md. Email notifications wait for a mail server decision. The next steps are in the handoff.
+> Historical reference: November 2026. Entries describe the state of their recorded snapshots, not current status, approvals, tasks or environment. Verify against current code, CI and GitHub before relying on a fact. Current technical constraints and development commands are in [DEVELOPMENT.md](DEVELOPMENT.md); the former continuation prompt is retired. No work is authorized by this document.
 
 ## Documents
 
@@ -21,21 +14,15 @@ Paste this into the new chat:
 | `docs/FRONTEND.md` | Frontend framework and editor selection | v0.1, complete |
 | `docs/GOOGLE-SIGNIN-SETUP.md` | Operator guide: Google Cloud OAuth client and DesignHub Google sign-in settings | v0.1, complete |
 | `web/src/about/*.md` | In-app About guide: capabilities, rules, record fields, technical, release notes | Maintained at integration |
-| `docs/HANDOFF.md` | This document: rules, state, bug list, next steps, technical notes | Current |
+| `docs/HANDOFF.md` | Historical state, bug list, decisions and technical evidence | Historical |
 
-All documents and code are on `main`.
+At the recorded snapshot the documents referred to main; verify current branch and revision independently.
 
-## Project rules
+## Historical project rules
 
-- Never use em dashes in any output, including code comments, UI text and docs.
-- The app shows only DesignHub branding. Only exception: the Google sign-in button.
-- Do not mention or include EPLAN.
-- No Python anywhere in the product.
-- Deliverable documents contain no tips or meta-commentary.
-- Work on branches; merge and deployment remain subject to repository protections and the current task's authorization.
-- At integration, changes to what the app does, or the rules it follows, update the About guide in `web/src/about`: the affected pages and a new entry in `11-release-notes.md`. For an authorized release, align the version in `web/package.json` and `web/package-lock.json` (patch for fixes, minor for features). The version is shown in the guide and used as the image tag.
+Current project-specific constraints are maintained in [DEVELOPMENT.md](DEVELOPMENT.md). The original rules remain in Git history.
 
-## Order of work
+## Historical order of work (not assigned)
 
 | Step | State |
 |---|---|
@@ -72,7 +59,7 @@ All documents and code are on `main`.
 | #10 | Version 2, version 2.0.0 | 2026-11-02 |
 | #13 | Page forms, version 2.1.0 | Open |
 
-The GitHub Actions "Docker image" workflow succeeded for the PR #4 merge commit (`62238d1`), so `ghcr.io/shwhat/designhub:latest` contains the fixes.
+At that checkpoint the GitHub Actions "Docker image" workflow succeeded for PR #4 merge commit (`62238d1`), and published the fixes to the then-current latest image.
 
 ## Key decisions (detail in SPEC.md, DATA-MODEL.md and SCREENS.md)
 
@@ -119,7 +106,7 @@ The GitHub Actions "Docker image" workflow succeeded for the PR #4 merge commit 
 
 No `v1-test` issues have been logged yet.
 
-## Open items
+## Historical open items (verify current status)
 
 | Item | Owner |
 |---|---|
@@ -151,7 +138,7 @@ Reported by Devon on 2026-10-30 after installing v1 on the VM. Findings are from
 | svelte-check warnings | All 22 cleared. One-time prop reads wrapped in `untrack`; behavior is unchanged because `App.svelte` remounts the page in `{#key route.path}`. Files `input` declared as state. `tabindex="-1"` on the menu. | 17 files under `web/src` |
 | `.gitkeep` | A Vite plugin writes `web/dist/.gitkeep` after every build | `web/vite.config.ts` |
 
-Not yet verified: the `.gitkeep` plugin, because no frontend build has been run since. Check that `web/dist/.gitkeep` exists after the next approved build.
+Not yet verified: the `.gitkeep` plugin, because no frontend build has been run since. At the snapshot, verification of `web/dist/.gitkeep` remained outstanding.
 
 ### Retest after pulling the PR #4 image
 
@@ -251,7 +238,7 @@ Verification for PR #10:
 
 - `go vet` clean. All Go tests pass against PostgreSQL, including the new v2 tests.
 - `svelte-check`: 0 errors, 0 warnings.
-- No frontend build, no browser run and no Gotenberg run, because no build has been approved. The screens and PDF export are therefore unverified in a browser.
+- At that snapshot, frontend build, browser and Gotenberg verification had not been performed.
 
 ## Page forms (branch `page-forms`, version 2.1.0)
 
@@ -348,7 +335,7 @@ Behavior notes:
 
 ### Not yet verified
 
-- No browser run of the new screens, because no frontend build has been approved.
+- At that snapshot, the new screens had not been verified in a browser.
 - No sign-in against real Google.
 
 ## Build decisions (2026-10-30)
@@ -377,29 +364,12 @@ Behavior notes:
 | App data | PostgreSQL 17 (pgx v5) |
 | Time-series | InfluxDB in v3 of the release plan |
 | Packaging | Docker Compose: `init` (secrets), `designhub`, `postgres`, `proxy` (Caddy, self-signed HTTPS) |
-| Images | `ghcr.io/shwhat/designhub`, amd64 and arm64, published by GitHub Actions on every push to `main` |
+| Images | `ghcr.io/shwhat/designhub`, amd64 and arm64, historically published by GitHub Actions on every push to `main`; see [RELEASE.md](RELEASE.md) for current process |
 | Sign-in | Local accounts with Argon2id, and Google sign-in (OpenID Connect) limited to allowed domains and addresses. Signing PIN for Google users. |
 
-## Current code on `main`
+## Historical source map
 
-All nine build parts are implemented: server foundation, sign-in and admin, spaces and pages, engineering items, Bill of Design, change orders, work and NCRs, search and notifications, backup and restore.
-
-| Path | Contents |
-|---|---|
-| `cmd/designhub/` | Commands: `serve`, `init-secrets`, `setup-admin`, `seed`, `backup`, `restore`, `backups`, `healthcheck`, `version` |
-| `internal/app/` | HTTP API and business rules: sessions, CSRF, permissions, record locking, items and numbering, BOM, pages, change orders and signatures, work items and NCR workflow, notifications, live updates (Server-Sent Events), search, audit log, backups, scheduler, seed data, user preferences (`users.go`) |
-| `internal/model/` | Item format, identifiers, BOM rollup, validation |
-| `internal/repo/` | Git repository: commits, branches, merges, signed tags, history |
-| `internal/db/` | Connection and migrations (`migrations/0001_schema.sql`, `0002_initial_data.sql`) |
-| `internal/auth/`, `internal/config/`, `internal/secrets/` | Password hashing, environment settings, generated secrets |
-| `web/` | Svelte frontend: `src/App.svelte` routes and remounts each page per path, `src/pages/` one file per screen, `src/components/` shared parts, `src/lib/` API client, router and state, `src/app.css` shared styles |
-| `Dockerfile`, `docker-compose.yml`, `.github/workflows/docker.yml` | Image, deployment and CI |
-
-### Frontend notes
-
-- User preferences are stored per user and key with `GET` and `PUT /api/prefs/{key}`. An unset key returns `null`. Keys in use: `library.cols.<tab>`, `worklist.work`, `worklist.ncr`, `board.work`, `board.ncr`, `mywork`, `editor.mode`, and a BOM tree key per assembly.
-- Every page component reads its route `params` once, wrapped in `untrack`. This is correct only because `App.svelte` remounts the page on every path change. If that `{#key}` is ever removed, those reads must become reactive.
-- Banners (`.banner`, `.banner.info`, `.banner.warn`) are plain text blocks. Put buttons inline in the text.
+Moved to [DEVELOPMENT.md](DEVELOPMENT.md); verify current source paths independently.
 
 ### Verification
 
@@ -425,17 +395,17 @@ Done for PR #4 (2026-10-31):
 - The VM still runs the PR #2 image until Devon pulls.
 - The Super Admin is created with `docker compose exec -it designhub designhub setup-admin`; the install does not prompt for an account.
 
-### Next steps
+### Historical proposed follow-up (not assigned)
 
 1. Devon saves the new `docker-compose.yml` from main on the VM (it adds the `pdf` service), then pulls and starts: `docker compose pull && docker compose up -d`.
 2. Devon tests with TEST-PLAN-V2.md and logs failures as GitHub issues with label `v2-test`.
 3. Devon decides the mail server; then email notifications are built.
-4. Optional: Devon approves a frontend build and a browser run in a session, so the new screens and PDF export can be checked here.
+4. At the recorded checkpoint, frontend and browser checks were outstanding.
 5. Devon continues TEST-PLAN.md and the retest list above, and adds failures to the bug list or as GitHub issues with label `v1-test`.
 
-## Build environment notes
+## Historical build environment notes
 
-These apply to Claude Code cloud sessions.
+These described one historical Claude Code cloud environment, not current tool availability or instructions.
 
 ### Tools
 
@@ -446,9 +416,9 @@ These apply to Claude Code cloud sessions.
 - `setup-admin`, `seed` and `restore` require an interactive terminal.
 - `@types/node` is not installed, so `web/vite.config.ts` is not type-checked.
 
-### GitHub access
+### Historical GitHub access notes
 
-- Ask for push access to `Shwhat/DesignHub` before cloning if a branch will be pushed. Clone into `/home/claude/designhub`.
+- That session used a clone at `/home/claude/designhub` and needed authorized push access.
 - `gh pr create` fails because GraphQL is blocked. Open pull requests with the REST API:
   `gh api repos/Shwhat/DesignHub/pulls -f base=main -f head=<branch> -f title="<title>" -F body=@<file>`
 - The clone is shallow with a fetch refspec for `main` only. After pushing a new branch, add a refspec so the branch tracks its remote:
@@ -473,7 +443,7 @@ Without `DESIGNHUB_TEST_DATABASE_URL` the `internal/app` tests are skipped and s
 cd web && npm ci && npx svelte-check
 ```
 
-### Build (only when Devon approves)
+### Historical build command
 
 ```
 cd web && npm ci && npm run build && cd ..
