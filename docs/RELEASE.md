@@ -1,20 +1,20 @@
 # DesignHub software release operations
 
-Software publication is separate from engineering change-order releases inside the application. Main merges, PRs and tag pushes do not publish images. The existing Docker image workflow retains test and image check contexts, PostgreSQL-backed Go tests and frontend checks/build. Its image job is a read-only marker. Current application version is not changed by this migration.
+Software publication is separate from engineering change-order releases inside the application. Main merges, PRs and tag pushes do not publish images. The existing Docker image workflow retains test and image check contexts, PostgreSQL-backed Go tests and frontend checks/build. Its image job is a read-only marker. Merging gives a new version number, not a published image.
 
 ## Prepare and test
 
-The version is in web/package.json and web/package-lock.json and is embedded in the Go executable by Docker build argument VERSION. The in-app history is web/src/about/11-release-notes.md. For an authorized version preparation, add reviewed Unreleased bullets above the latest version, then run the dry plan:
+MAJOR.MINOR.0 is in web/package.json and web/package-lock.json. The last number counts the merges to main since it was committed; `node scripts/release-plan.mjs check` prints the full version in a checkout with full history. It is embedded in the Go executable by Docker build argument VERSION. The in-app history is web/src/about/11-release-notes.md. It has one section per MAJOR.MINOR, and pull requests add to the top one. For a bigger step that the owner calls, add an Unreleased section with its bullets above the latest section, then run the dry plan, which turns it into the new section:
 
 ```sh
-node scripts/release-plan.mjs prepare patch 2026-12-16 "Reviewed title"
+node scripts/release-plan.mjs prepare minor 2026-12-16 "Reviewed title"
 ```
 
 Only an assigned release-preparation task repeats with --write, reviews the changes, runs CI and proposes a PR. No version change for routine agent work. No dependency or database edits are made by this tool.
 
 ## Release workflow
 
-After this migration is merged, select Explicit DesignHub release in Actions, main, exact current main SHA, committed version and preview or stable. Dry run is true by default; it runs existing CI and builds a multi-architecture OCI archive (amd64 and arm64), validates image labels and records SHA-256. It does not publish or deploy. Notes and archive are workflow artifacts.
+After this migration is merged, select Explicit DesignHub release in Actions, main, exact current main SHA, counted version and preview or stable. Dry run is true by default; it runs existing CI and builds a multi-architecture OCI archive (amd64 and arm64), validates image labels and records SHA-256. It does not publish or deploy. Notes and archive are workflow artifacts.
 
 Live publication is a separately authorized operation. The owner sets repository variable RELEASE_PUBLICATION_ENABLED=true, selects the channel/version/SHA and supplies confirmation exactly as publish CHANNEL VERSION SHA. Configure protected stable-release and preview-release environments with allowed main branch and required owner reviewers where supported. This migration does not configure settings or grant agents release permissions. Keep the variable unset/false during onboarding and dry runs.
 
