@@ -13,7 +13,7 @@ on:
         required: true
       version:
         type: string
-        description: Exact committed web package version
+        description: Exact counted version, as printed by node scripts/release-plan.mjs check
         required: true
       dry_run:
         type: boolean
@@ -37,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -120,6 +121,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
