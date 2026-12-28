@@ -36,6 +36,7 @@ export function counted(base,cwd=process.cwd()){
   return series(base)+'.'+git('rev-list','--first-parent','--count',start+'..HEAD');
 }
 // Gives each new section the number and date of the merge that brought it, and adds a short one for merges without any.
+// A merge that brought several gets one section, with each title as a smaller heading in it.
 export function numberNotes(notes,cwd=process.cwd()){
   checkNotes(notes);
   const git=gitIn(cwd),[top,...sections]=sectionsOf(notes),first=sections.findIndex(typed),newest=typed(sections[first]);
@@ -51,9 +52,12 @@ export function numberNotes(notes,cwd=process.cwd()){
     const title=section.split('\n')[0].slice(3).trim(),pattern='^## '+title.replace(/[\][\\.*^$+?(){}|]/g,'\\$&')+'$';
     // The first merge that has the heading. The number in the file name may have been different then.
     const commit=git('log','--first-parent','-m','--format=%H','-E','-G'+pattern,'--',':(glob)'+notesPath.replace(/\d+-(?=[^/]*$)/,'*')).split('\n').filter(c=>updates.has(c)).at(-1);
-    if(commit)brought.set(commit,[...(brought.get(commit)??[]),': '+title+'\n'+section.slice(section.indexOf('\n')+1)]);else out+=section;
+    if(commit)brought.set(commit,[...(brought.get(commit)??[]),title+'\n'+section.slice(section.indexOf('\n')+1)]);else out+=section;
   }
-  for(const [commit,{v,date}] of updates)for(const rest of brought.get(commit)??['\n\n- Behind the scenes only. Nothing changes for you.\n\n'])out+='## '+v+' ('+date+')'+rest;
+  for(const [commit,{v,date}] of updates){
+    const topics=brought.get(commit)??[];
+    out+='## '+v+' ('+date+')'+(topics.length===1?': '+topics[0]:'\n\n'+(topics.map(x=>'### '+x).join('')||'- Behind the scenes only. Nothing changes for you.\n\n'));
+  }
   return out+sections.slice(first).join('');
 }
 export function prepare(s,kind){
