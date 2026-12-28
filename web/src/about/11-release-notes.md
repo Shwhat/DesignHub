@@ -1,8 +1,10 @@
 # Release notes
 
-The installed version is shown at the top of this guide. Its last number goes up with every update, so 2.2.12 is the twelfth update after 2.2.0. The first two numbers go up for a bigger step, and each one has a section here.
+## Release notes for every update
 
-## 2.2 (2026-12-26): A version for every update
+- Every update has its own section here, up to the version you are using.
+
+## 2.2.0 (2026-12-27): A version for every update
 
 - Every update has its own version number.
 

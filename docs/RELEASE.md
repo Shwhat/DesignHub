@@ -4,10 +4,10 @@ Software publication is separate from engineering change-order releases inside t
 
 ## Prepare and test
 
-MAJOR.MINOR.0 is in web/package.json and web/package-lock.json. The last number counts the merges to main since it was committed; `node scripts/release-plan.mjs check` prints the full version in a checkout with full history. It is embedded in the Go executable by Docker build argument VERSION. The in-app history is web/src/about/11-release-notes.md. It has one section per MAJOR.MINOR, and pull requests add to the top one. For a bigger step that the owner calls, add an Unreleased section with its bullets above the latest section, then run the dry plan, which turns it into the new section:
+MAJOR.MINOR.0 is in web/package.json and web/package-lock.json. The last number counts the merges to main since it was committed; `node scripts/release-plan.mjs check` prints the full version in a checkout with full history. It is embedded in the Go executable by Docker build argument VERSION. The in-app history is web/src/about/11-release-notes.md. Every update has its own section. A pull request with changes users notice adds one at the top as `## Short title`, without a number. Do not add to a section that is already on main or reword its title. The release workflow writes the number and date of each merge, and a short section for merges without one. Its published notes cover every update of the current MAJOR.MINOR. A local build shows titles without a number. For a bigger step that the owner calls, add its section and run the dry plan:
 
 ```sh
-node scripts/release-plan.mjs prepare minor 2026-12-16 "Reviewed title"
+node scripts/release-plan.mjs prepare minor
 ```
 
 Only an assigned release-preparation task repeats with --write, reviews the changes, runs CI and proposes a PR. No version change for routine agent work. No dependency or database edits are made by this tool.
