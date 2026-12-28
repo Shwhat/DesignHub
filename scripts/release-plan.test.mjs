@@ -24,7 +24,7 @@ test('each merge counts once and a bigger step starts again',()=>{
     git('clone','-q','--depth','1','file://'+dir,join(dir,'shallow'));assert.throws(()=>counted('2.2.0',join(dir,'shallow')),/full history/);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
-test('every merge has its own release notes section',()=>{
+test('every merge has one release notes section',()=>{
   const dir=mkdtempSync(join(tmpdir(),'designhub-notes-'));
   try{
     const git=(...a)=>execFileSync('git',['-c','user.name=t','-c','user.email=t@example.invalid','-c','commit.gpgsign=false',...a],{cwd:dir,stdio:'pipe'});
@@ -33,10 +33,10 @@ test('every merge has its own release notes section',()=>{
     const version=v=>writeFileSync(join(dir,'web/package.json'),JSON.stringify({version:v},null,2)+'\n');
     const merge=change=>{git('checkout','-qb','work');change();git('add','-A');git('commit','-q','--allow-empty','-m','work');git('commit','-q','--allow-empty','-m','more');git('checkout','-q','main');git('merge','-q','--no-ff','-m','merge','work');git('branch','-qD','work');};
     mkdirSync(join(dir,'web/src/about'),{recursive:true});git('init','-q','-b','main');version('2.1.0');writeFileSync(file,'# Notes\n\n## 2.1.0 (2026-11-17): Start\n\n- First.\n');git('add','-A');git('commit','-qm','start');
-    merge(()=>add('Search (faster)'));merge(()=>{});merge(()=>{add('Bigger step');version('2.2.0');});add('Not merged');
+    merge(()=>add('Search (faster)'));merge(()=>{});merge(()=>{add('Bigger step');version('2.2.0');});merge(()=>{add('Second topic');add('First topic');});add('Not merged');
     const result=numberNotes(read(),dir);
-    assert.deepEqual([...result.matchAll(/^## (.+)$/gm)].map(m=>m[1].replace(/\(20\d\d-\d\d-\d\d\)/,'(date)')),['Not merged','2.2.0 (date): Bigger step','2.1.2 (date)','2.1.1 (date): Search (faster)','2.1.0 (date): Start']);
-    assert.equal(result.split('- New.').length,4);
+    assert.deepEqual([...result.matchAll(/^## (.+)$/gm)].map(m=>m[1].replace(/\(20\d\d-\d\d-\d\d\)/,'(date)')),['Not merged','2.2.1 (date)','2.2.0 (date): Bigger step','2.1.2 (date)','2.1.1 (date): Search (faster)','2.1.0 (date): Start']);
+    assert.equal(result.split('- New.').length,6);assert.match(result,/\)\n\n### First topic\n\n- New\.\n\n### Second topic\n\n- New\.\n\n## 2\.2\.0/);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
 test('explicit gate fails closed',()=>{const sha='a'.repeat(40),c={channel:'stable',dry:'true',sha,current:sha,version:'2.1.0',expected:'2.1.0',enabled:'',confirm:''};assert.equal(gate(c),false);assert.throws(()=>gate({...c,dry:'false'}));assert.throws(()=>gate({...c,dry:'false',enabled:'true'}));assert.equal(gate({...c,dry:'false',enabled:'true',confirm:'publish stable 2.1.0 '+sha}),true);assert.throws(()=>gate({...c,current:'b'.repeat(40)}));assert.throws(()=>gate({...c,expected:'2.2.0'}));});
